@@ -23,23 +23,59 @@
   // สีต้นไม้สำเร็จรูป [ชื่อ, สีสว่าง, สีกลาง, สีเงา]
   const TREES = {
     green: ["เขียว", "#7bd48f", "#43a965", "#26763f"],
-    mint: ["มิ้นต์", "#c4f3df", "#86d9b5", "#55b18c"],
+    plum: ["ม่วงเข้ม", "#5b5266", "#312c38", "#1d1a22"],
+    cream: ["ครีม", "#ffffff", "#f7efe7", "#bfb0a0"],
+    latte: ["ลาเต้", "#ddd1c4", "#bfb0a0", "#8f7f6f"],
     pink: ["ชมพู", "#ffcad8", "#ff9db7", "#e2708f"],
-    teal: ["ฟ้าเขียว", "#6fd8cf", "#2fa9a6", "#1c7778"],
+    mint: ["มิ้นต์", "#c4f3df", "#86d9b5", "#55b18c"],
     snow: ["ขาวหิมะ", "#ffffff", "#e6f0fa", "#b7cbe2"],
     gold: ["ทอง", "#ffe6a0", "#f2c14e", "#c48a12"],
   };
   // สีกระถาง [สี, ชื่อ]
   const POTS = [
-    ["#e0485a", "แดง"],
+    ["#e73c37", "แดง"],
+    ["#f7efe7", "ครีม"],
+    ["#bfb0a0", "ลาเต้"],
+    ["#312c38", "ม่วงเข้ม"],
     ["#ffffff", "ขาว"],
     ["#f2c14e", "ทอง"],
     ["#9a6a48", "ไม้"],
     ["#3fae6a", "เขียว"],
-    ["#5aa9f0", "ฟ้า"],
   ];
   // พื้นหลัง: a/b = ไล่สีบนลงล่าง, t = สีตัวอักษร, sh = สีเงาตัวอักษร, g/gs = สีเนินหิมะหน้า/หลัง
+  // sn = สีหิมะและลายจุด (ไม่ระบุ = ขาว), mo/dt = เปิดดวงจันทร์/ลายจุดให้อัตโนมัติเมื่อเลือก
   const BGS = {
+    cream: {
+      n: "ครีม",
+      a: "#fbf6f0",
+      b: "#efe3d6",
+      t: "#e73c37",
+      sh: "#ffffff",
+      g: "#ffffff",
+      gs: "#e6d9cb",
+      sn: "#bfb0a0",
+      dt: true,
+    },
+    plum: {
+      n: "ม่วงเข้ม",
+      a: "#453e4e",
+      b: "#2a2530",
+      t: "#f7efe7",
+      sh: "#15121a",
+      g: "#f7efe7",
+      gs: "#bfb0a0",
+      mo: true,
+    },
+    red: {
+      n: "แดง",
+      a: "#ec4f4a",
+      b: "#cf2f2a",
+      t: "#f7efe7",
+      sh: "#7a1512",
+      g: "#f7efe7",
+      gs: "#f2c9bf",
+      dt: true,
+    },
     night: {
       n: "คืนดาว",
       a: "#1f2b63",
@@ -48,9 +84,18 @@
       sh: "#0b1131",
       g: "#f4f8ff",
       gs: "#c6d5ee",
+      mo: true,
     },
-    pink: { n: "ชมพู", a: "#ffe3ea", b: "#ffbccd", t: "#c22f52", sh: "#ffffff", g: "#ffffff", gs: "#ffe1e9" },
-    red: { n: "แดง", a: "#e4434f", b: "#b31d2c", t: "#ffffff", sh: "#6d0c17", g: "#fff6f6", gs: "#ffd0d5" },
+    pink: {
+      n: "ชมพู",
+      a: "#ffe3ea",
+      b: "#ffbccd",
+      t: "#c22f52",
+      sh: "#ffffff",
+      g: "#ffffff",
+      gs: "#ffe1e9",
+      dt: true,
+    },
     mint: {
       n: "มิ้นต์",
       a: "#def7ec",
@@ -59,6 +104,7 @@
       sh: "#ffffff",
       g: "#ffffff",
       gs: "#d4f0e3",
+      dt: true,
     },
     sky: {
       n: "ฟ้าหิมะ",
@@ -70,7 +116,16 @@
       gs: "#e0edfa",
     },
   };
-  const TXTC = ["#ffffff", "#fff6e0", "#ffd23f", "#c22f52", "#1d6b4c", "#3b1c22"];
+  const TXTC = ["#ffffff", "#f7efe7", "#e73c37", "#312c38", "#bfb0a0", "#ffd23f", "#1d6b4c"];
+  // ธีมสำเร็จรูป: แตะครั้งเดียวเปลี่ยนสีต้นไม้ กระถาง พื้นหลัง และตัวอักษร (4 ธีมแรกใช้ชุดสี Range)
+  const THEMES = [
+    ["ครีมแดง", { tree: "plum", pot: "#e73c37", bg: "cream", txtc: "#e73c37" }],
+    ["คืนม่วง", { tree: "green", pot: "#e73c37", bg: "plum", txtc: "#f7efe7" }],
+    ["แดงครีม", { tree: "cream", pot: "#312c38", bg: "red", txtc: "#f7efe7" }],
+    ["ลาเต้", { tree: "latte", pot: "#312c38", bg: "cream", txtc: "#312c38" }],
+    ["คลาสสิก", { tree: "green", pot: "#e73c37", bg: "night", txtc: "" }],
+    ["ชมพูหวาน", { tree: "mint", pot: "#ffffff", bg: "pink", txtc: "" }],
+  ];
   // ฟอนต์ไทยจาก Google Fonts: [น้ำหนักบรรทัดแรก, น้ำหนักบรรทัดสอง]
   const FONTS = { Mali: [700, 600], Itim: [400, 400], Sriracha: [400, 400], Charm: [700, 700] };
   // ของตกแต่งในแผง: [id, ชื่อ, ขนาดพื้นฐาน (หน่วยพิกัดต้นไม้)]
@@ -164,18 +219,18 @@
   // สถานะเริ่มต้นของหน้า (ทุกอย่างที่ผู้ใช้ปรับได้อยู่ที่นี่ และถูกบันทึกลง localStorage)
   const defaultState = () => ({
     ratio: "4:5",
-    tree: "green",
+    tree: "plum",
     tcol: "#e05a7a",
     tsize: 1,
     twide: 1,
-    pot: "#e0485a",
+    pot: "#e73c37",
     potOn: true,
     lights: true,
     face: true,
-    bg: "night",
+    bg: "cream",
     bgc: "#5b3f8f",
-    moon: true,
-    dots: false,
+    moon: false,
+    dots: true,
     ground: true,
     snow: true,
     snowAmt: 1,
@@ -184,7 +239,7 @@
     l2: "สุขสันต์วันคริสต์มาส 2026",
     font: "Mali",
     tsz: 1,
-    txtc: "",
+    txtc: "#e73c37",
     tx: 0,
     ty: 0,
     sel: -1,
@@ -399,10 +454,12 @@
         sh: d ? "#000000" : "#ffffff",
         g: "#ffffff",
         gs: mix(c, "#ffffff", 0.6),
+        sn: lum(c) > 0.8 ? mix(c, "#000000", 0.25) : "",
       };
     }
-    return BGS[state.bg] || BGS.night;
+    return BGS[state.bg] || BGS.cream;
   }
+  const snowCol = () => bgObj().sn || "#ffffff";
   const txtCol = () => state.txtc || bgObj().t;
   const txtSh = () => {
     const c = txtCol();
@@ -520,7 +577,7 @@
       let g = "";
       for (let y = 40, row = 0; y < H; y += 96, row++)
         for (let x = (row % 2) * 48 + 24; x < W; x += 96) g += `<circle cx="${x}" cy="${y}" r="7"/>`;
-      o += `<g fill="#fff" opacity=".28">${g}</g>`;
+      o += `<g fill="${snowCol()}" opacity="${B.sn ? 0.5 : 0.28}">${g}</g>`;
     }
     if (state.moon) {
       const mx = W - 150,
@@ -546,12 +603,12 @@
       const p = state.pot,
         pl = mix(p, "#ffffff", 0.3),
         pd = mix(p, "#000000", 0.22),
-        stripe = lum(p) > 0.8 ? "#e8394d" : "#ffffff";
+        stripe = lum(p) > 0.8 ? "#e73c37" : "#ffffff";
       o += `<rect x="-42" y="-190" width="84" height="120" fill="#8b5a3c"/><rect x="12" y="-190" width="30" height="120" fill="#6c4229"/><path d="M-105,-80H105L88,0Q85,6 78,6H-78Q-85,6 -88,0Z" fill="${p}"/><path d="M40,-80H105L88,0Q85,6 78,6H30Z" fill="${pd}"/><rect x="-98" y="-52" width="196" height="14" fill="${stripe}" opacity=".85"/><rect x="-122" y="-104" width="244" height="32" rx="12" fill="${pl}" stroke="${pd}" stroke-opacity=".25" stroke-width="2"/><rect x="-108" y="-97" width="150" height="7" rx="3.5" fill="#fff" opacity=".4"/>`;
     } else
       o += `<rect x="-42" y="-190" width="84" height="196" rx="6" fill="#8b5a3c"/><rect x="12" y="-190" width="30" height="196" fill="#6c4229"/>`;
     o += `<g transform="scale(${tw} 1)"><path d="${TIER_PATHS[0]}" fill="url(#tg)"/><path d="${TIER_PATHS[1]}" transform="translate(0 22)" fill="${d}" opacity=".45" clip-path="url(#cp0)"/><path d="${TIER_PATHS[1]}" fill="url(#tg)"/><path d="${TIER_PATHS[2]}" transform="translate(0 22)" fill="${d}" opacity=".45" clip-path="url(#cp1)"/><path d="${TIER_PATHS[2]}" fill="url(#tg)"/><g fill="none" stroke="#fff" stroke-linecap="round" opacity=".22" stroke-width="6"><path d="M-250,-200Q-215,-300 -120,-400"/><path d="M-195,-450Q-160,-540 -90,-610"/><path d="M-140,-670Q-110,-750 -50,-810"/></g></g>`;
-    if (state.face) o += face(-318, 50);
+    if (state.face) o += face(-318, 50, lum(m) < 0.3 ? "#f7efe7" : undefined);
     if (state.lights) {
       o += WIRES.map(
         ([p, c, q]) =>
@@ -592,7 +649,7 @@
               for (let k = -1; k < ly.n; k++)
                 c += `<circle cx="${x.toFixed(0)}" cy="${(y + k * ly.P).toFixed(0)}" r="${r.toFixed(1)}" opacity="${op.toFixed(2)}"/>`;
             });
-            return `<g fill="#fff"><animateTransform attributeName="transform" type="translate" from="0 0" to="0 ${ly.P.toFixed(1)}" dur="${LOOP_SEC}s" repeatCount="indefinite"/>${c}</g>`;
+            return `<g fill="${snowCol()}"><animateTransform attributeName="transform" type="translate" from="0 0" to="0 ${ly.P.toFixed(1)}" dur="${LOOP_SEC}s" repeatCount="indefinite"/>${c}</g>`;
           })
           .join("") +
         "</g>";
@@ -677,7 +734,8 @@
     if (document.activeElement !== $("#l1")) $("#l1").value = state.l1;
     if (document.activeElement !== $("#l2")) $("#l2").value = state.l2;
     $("#undo").disabled = !hist.length;
-    $("#anim").textContent = state.anim ? "หยุดอนิเมชั่น" : "เล่นอนิเมชั่น";
+    $("#anim").setAttribute("aria-pressed", state.anim);
+    setPressed("#themes .th", (b) => themeOn(THEMES[b.dataset.i][1]));
     selbar();
   }
   let selKey = null;
@@ -693,8 +751,8 @@
           (it.t === "polaroid"
             ? `<div class="srow"><label class="fld">คำใต้รูป<input id="sCap" maxlength="22" autocomplete="off" placeholder="เช่น คริสต์มาสแรกของเรา"></label><button class="btn" data-a="photo">เปลี่ยนรูป</button></div>`
             : "") +
-          `<div class="srow"><button class="btn" data-a="flip">กลับด้าน</button><button class="btn" data-a="fr">ไว้หน้าสุด</button><button class="btn" data-a="bk">ไว้หลังสุด</button><button class="btn" data-a="dup">ทำซ้ำ</button><button class="btn del" data-a="del">ลบ</button></div>`
-        : '<span class="hint">แตะของบนต้นไม้เพื่อเลือก แล้วลากย้ายได้เลย</span>';
+          `<div class="srow acts"><button class="btn" data-a="flip">กลับด้าน</button><button class="btn" data-a="fr">ไว้หน้า</button><button class="btn" data-a="bk">ไว้หลัง</button><button class="btn" data-a="dup">ทำซ้ำ</button><button class="btn del" data-a="del">ลบ</button><button class="btn ok" data-a="done">เสร็จ</button></div>`
+        : '<span class="hint">ลากของบนต้นเพื่อย้าย · แตะเพื่อปรับขนาด หมุน หรือลบ</span>';
     }
     if (!it) return;
     $("#sl").textContent = TYPE_INFO[it.t] ? TYPE_INFO[it.t][1] : "";
@@ -835,6 +893,11 @@
     if (!it) return;
     if (a === "photo") {
       $("#up1").click();
+      return;
+    }
+    if (a === "done") {
+      state.sel = -1;
+      render();
       return;
     }
     commit();
@@ -1089,6 +1152,7 @@
       tx: state.tx,
       ty: state.ty,
       font: state.font,
+      snc: snowCol(),
     };
     P.back = await loadImg(backU);
     P.front = await loadImg(frontU);
@@ -1182,7 +1246,7 @@
       x.restore();
     });
     x.restore();
-    x.fillStyle = "#fff";
+    x.fillStyle = P.snc;
     P.sn.forEach((l) => {
       const off = anim ? ((t % LOOP_SEC) / LOOP_SEC) * l.P : 0;
       l.f.forEach(([fx, fy, r, o]) => {
@@ -1396,6 +1460,14 @@
     ([k, n]) =>
       `<button class="it" data-t="${k}" title="${n}"><svg viewBox="-50 -50 100 100" aria-hidden="true"><use href="#o-${k}" x="-50" y="-50" width="100" height="100"/></svg>${n}</button>`,
   ).join("");
+  // ภาพตัวอย่างเล็ก ๆ ของแต่ละธีม (พื้นหลัง ต้นไม้ กระถาง และแถบสีตัวอักษร)
+  $("#themes").innerHTML = THEMES.map(([n, t], i) => {
+    const B = BGS[t.bg],
+      [l, m, d] = TREES[t.tree].slice(1),
+      tc = t.txtc || B.t;
+    const tri = (y, w, h) => `<path d="M40,${y}L${40 - w},${y + h}H${40 + w}Z"/>`;
+    return `<button class="th" data-i="${i}"><svg viewBox="0 0 80 100" aria-hidden="true"><defs><linearGradient id="thb${i}" x2="0" y2="1"><stop offset="0" stop-color="${B.a}"/><stop offset="1" stop-color="${B.b}"/></linearGradient><linearGradient id="tht${i}"><stop offset="0" stop-color="${l}"/><stop offset=".5" stop-color="${m}"/><stop offset="1" stop-color="${d}"/></linearGradient></defs><rect width="80" height="100" fill="url(#thb${i})"/><rect x="18" y="9" width="44" height="6" rx="3" fill="${tc}"/><ellipse cx="40" cy="100" rx="58" ry="12" fill="${B.g}"/><rect x="31" y="78" width="18" height="12" rx="2" fill="${t.pot}"/><g fill="url(#tht${i})">${tri(46, 24, 34)}${tri(34, 19, 28)}${tri(24, 13, 22)}</g><circle cx="40" cy="23" r="3.5" fill="#f2c14e"/><circle cx="31" cy="66" r="2.6" fill="#e73c37"/><circle cx="48" cy="58" r="2.6" fill="#f2c14e"/><circle cx="37" cy="45" r="2.4" fill="#e73c37"/></svg>${n}</button>`;
+  }).join("");
   $("#treeSw").innerHTML =
     Object.entries(TREES)
       .map(
@@ -1416,7 +1488,7 @@
       )
       .join("") + cpSw("cBg", "เลือกสีพื้นหลังเอง");
   $("#txtSw").innerHTML =
-    `<button class="swb" data-c=""><span class="dot" style="background:linear-gradient(135deg,#fff 50%,#3b1c22 50%)"></span>อัตโนมัติ</button>` +
+    `<button class="swb" data-c=""><span class="dot" style="background:linear-gradient(135deg,#fff 50%,#312c38 50%)"></span>อัตโนมัติ</button>` +
     TXTC.map(
       (c) =>
         `<button class="swb" data-c="${c}"><span class="dot" style="background:${c}"></span>&nbsp;</button>`,
@@ -1431,6 +1503,47 @@
   $("#ratio").innerHTML = Object.entries(RATIOS)
     .map(([k, v]) => `<button data-k="${k}">${v[2]}</button>`)
     .join("");
+  // ธีมนี้ตรงกับสีปัจจุบันไหม
+  function themeOn(t) {
+    return Object.keys(t).every((k) => state[k] === t[k]);
+  }
+  $("#themes").addEventListener("click", (e) => {
+    const b = e.target.closest(".th");
+    if (!b) return;
+    const [n, t] = THEMES[b.dataset.i];
+    if (themeOn(t)) return;
+    commit();
+    Object.assign(state, t);
+    state.moon = !!BGS[t.bg].mo;
+    state.dots = !!BGS[t.bg].dt;
+    render();
+    toast(`ใช้ธีม${n}แล้ว ปรับต่อได้ในแท็บต้นไม้ พื้นหลัง และข้อความ`);
+  });
+  // แท็บของแผงตั้งค่า (แสดงทีละหมวด ไม่ต้องเลื่อนยาว)
+  const tabs = $$(".tabs [role=tab]");
+  function showTab(k, focus) {
+    tabs.forEach((b) => {
+      const on = b.dataset.tab === k;
+      b.setAttribute("aria-selected", on);
+      b.tabIndex = on ? 0 : -1;
+      if (on && focus) b.focus();
+    });
+    $$("[data-panel]").forEach((p) => (p.hidden = p.dataset.panel !== k));
+  }
+  $(".tabs").addEventListener("click", (e) => {
+    const b = e.target.closest("[role=tab]");
+    if (b) showTab(b.dataset.tab);
+  });
+  // ลูกศรซ้าย/ขวาสลับแท็บ (ไม่ให้ไปเลื่อนของตกแต่งที่เลือกอยู่)
+  $(".tabs").addEventListener("keydown", (e) => {
+    const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const i = tabs.findIndex((b) => b.getAttribute("aria-selected") === "true");
+    showTab(tabs[(i + d + tabs.length) % tabs.length].dataset.tab, true);
+  });
+  showTab("theme");
   // เปลี่ยนค่าหนึ่งค่า พร้อมเก็บประวัติให้ย้อนกลับได้
   const set = (k, v) => {
     if (state[k] === v) return;
@@ -1456,8 +1569,8 @@
     commit();
     const k = b.dataset.k;
     state.bg = k;
-    state.moon = k === "night";
-    state.dots = ["pink", "red", "mint"].includes(k);
+    state.moon = !!BGS[k].mo;
+    state.dots = !!BGS[k].dt;
     render();
   });
   $("#txtSw").addEventListener("click", (e) => {
@@ -1603,7 +1716,7 @@
       act("del");
     } else if (e.key === "+" || e.key === "=") act("lg");
     else if (e.key === "-") act("sm");
-    else if (e.key === "r" || e.key === "RATIOS") act(e.shiftKey ? "rl" : "rr");
+    else if (e.key === "r" || e.key === "R") act(e.shiftKey ? "rl" : "rr");
     else if (e.key === "f" || e.key === "F") act("flip");
     else if (e.key === "Escape") {
       state.sel = -1;
@@ -1634,8 +1747,8 @@
       if (!isHex(s[k])) s[k] = d[k];
     });
     if (s.txtc && !isHex(s.txtc)) s.txtc = "";
-    if (src.moon === undefined) s.moon = s.bg === "night";
-    if (src.dots === undefined) s.dots = ["pink", "red", "mint"].includes(s.bg);
+    if (src.moon === undefined) s.moon = !!(BGS[s.bg] || {}).mo;
+    if (src.dots === undefined) s.dots = !!(BGS[s.bg] || {}).dt;
     ["tsize", "twide", "snowAmt", "tsz", "tx", "ty"].forEach((k) => {
       s[k] = +s[k];
       if (!isFinite(s[k])) s[k] = d[k];

@@ -24,52 +24,83 @@
     <header>
       <div class="hin">
         <h1>แต่งต้นคริสต์มาส</h1>
-        <p>
-          แตะของตกแต่งเพื่อเพิ่ม ลากวางตรงไหนก็ได้ ใส่รูปของเราแบบ Polaroid แล้วบันทึกเป็นรูปหรือวิดีโอไปลง
-          Instagram
-        </p>
+        <ol class="steps">
+          <li><b>1</b>เลือกธีม</li>
+          <li><b>2</b>แตะเพิ่มของแต่ง แล้วลากย้าย</li>
+          <li><b>3</b>บันทึกลง Instagram</li>
+        </ol>
       </div>
     </header>
     <main class="app">
+      <!-- ซ้าย: ภาพต้นไม้ (บนมือถือจะติดอยู่ด้านบนตอนเลื่อน) -->
       <div class="left">
+        <div class="tools">
+          <button class="tl" id="undo" title="ย้อนกลับ (Ctrl/Cmd+Z)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3" /></svg
+            >ย้อนกลับ
+          </button>
+          <button class="tl" id="rnd" title="สุ่มของตกแต่งใหม่ทั้งต้น">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="4" />
+              <circle cx="8.5" cy="8.5" r="1.3" class="f" />
+              <circle cx="15.5" cy="15.5" r="1.3" class="f" />
+              <circle cx="12" cy="12" r="1.3" class="f" /></svg
+            >สุ่ม
+          </button>
+          <button class="tl" id="anim" aria-pressed="true" title="เปิด/ปิดอนิเมชั่น">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"
+              /></svg
+            ><span>อนิเมชั่น</span>
+          </button>
+          <button class="tl" id="clr" title="เอาของตกแต่งออกทั้งหมด">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13" /></svg
+            >ล้าง
+          </button>
+        </div>
         <div class="stagebox" id="box">
           <svg id="st" viewBox="0 0 1080 1350" role="img" aria-label="ต้นคริสต์มาสที่คุณแต่ง">
             <defs id="sd"></defs>
             <g id="sc"></g>
           </svg>
         </div>
+        <!-- แถบปรับชิ้นที่เลือก (app.js เติมเนื้อหา) -->
         <div class="sel" id="sel"></div>
-        <div class="bar">
-          <div class="seg" id="ratio" role="group" aria-label="ขนาดรูป"></div>
-        </div>
-        <div class="bar">
-          <button class="btn pri" id="exp">บันทึกเป็นรูป PNG</button>
-          <button class="btn grn" id="vid">บันทึกเป็นวิดีโอ</button>
-        </div>
-        <div class="bar">
-          <button class="btn" id="anim"></button>
-          <button class="btn" id="undo">ย้อนกลับ</button>
-          <button class="btn" id="rnd">สุ่มตกแต่ง</button>
-          <button class="btn" id="clr">ล้างของตกแต่ง</button>
-        </div>
       </div>
+
+      <!-- ขวา: แท็บตั้งค่า + ส่วนบันทึก -->
       <div class="side">
-        <section class="card">
-          <h2>รูปของเรา แบบ Polaroid</h2>
+        <div class="tabs" role="tablist" aria-label="ตั้งค่า">
+          <button role="tab" data-tab="theme">ธีมสี</button>
+          <button role="tab" data-tab="orn">ของแต่ง</button>
+          <button role="tab" data-tab="photo">รูปของเรา</button>
+          <button role="tab" data-tab="tree">ต้นไม้</button>
+          <button role="tab" data-tab="bg">พื้นหลัง</button>
+          <button role="tab" data-tab="text">ข้อความ</button>
+        </div>
+
+        <section class="card" role="tabpanel" data-panel="theme">
+          <p class="hint">แตะครั้งเดียว เปลี่ยนสีต้นไม้ กระถาง พื้นหลัง และตัวอักษรให้เข้ากัน</p>
+          <div class="themes" id="themes"></div>
+        </section>
+
+        <section class="card" role="tabpanel" data-panel="orn">
+          <p class="hint">แตะเพื่อวางบนต้น แล้วลากย้ายบนภาพได้เลย</p>
+          <div class="pal" id="pal"></div>
+        </section>
+
+        <section class="card" role="tabpanel" data-panel="photo">
           <p class="hint">
-            เลือกได้หลายรูป รูปจะถูกครอปเป็นสี่เหลี่ยมแล้วแขวนบนต้น แตะรูปบนต้นเพื่อเขียนคำใต้รูป
+            เลือกได้หลายรูป รูปจะถูกครอปเป็นสี่เหลี่ยมแล้วแขวนบนต้นแบบ Polaroid แตะรูปบนต้นเพื่อเขียนคำใต้รูป
           </p>
           <button class="btn pri wide" id="upBtn">เลือกรูปจากเครื่อง</button>
           <input type="file" id="up" accept="image/*" multiple hidden />
           <input type="file" id="up1" accept="image/*" hidden />
         </section>
-        <section class="card">
-          <h2>ของตกแต่ง</h2>
-          <p class="hint">แตะเพื่อวางบนต้น แตะชิ้นบนต้นเพื่อปรับขนาด หมุน กลับด้าน หรือลบ</p>
-          <div class="pal" id="pal"></div>
-        </section>
-        <section class="card">
-          <h2>ต้นไม้</h2>
+
+        <section class="card" role="tabpanel" data-panel="tree">
           <h3>สีต้นไม้</h3>
           <div class="sw" id="treeSw"></div>
           <label class="rng"
@@ -84,8 +115,9 @@
           <label class="tog">ไฟประดับกะพริบ<input type="checkbox" data-tg="lights" /></label>
           <label class="tog">ต้นไม้หน้ายิ้ม<input type="checkbox" data-tg="face" /></label>
         </section>
-        <section class="card">
-          <h2>พื้นหลัง</h2>
+
+        <section class="card" role="tabpanel" data-panel="bg">
+          <h3>สีพื้นหลัง</h3>
           <div class="sw" id="bgSw"></div>
           <label class="tog">ดวงจันทร์และดาวระยิบ<input type="checkbox" data-tg="moon" /></label>
           <label class="tog">ลายจุด<input type="checkbox" data-tg="dots" /></label>
@@ -95,9 +127,8 @@
             >ปริมาณหิมะ<input type="range" data-rg="snowAmt" min=".2" max="2" step=".05" /><output></output
           ></label>
         </section>
-        <section class="card">
-          <h2>ข้อความอวยพร</h2>
-          <p class="hint">ลากข้อความบนรูปเพื่อย้ายตำแหน่งได้</p>
+
+        <section class="card" role="tabpanel" data-panel="text">
           <label class="fld">บรรทัดแรก<input id="l1" maxlength="28" autocomplete="off" /></label>
           <label class="fld">บรรทัดที่สอง<input id="l2" maxlength="40" autocomplete="off" /></label>
           <h3>แบบตัวอักษร</h3>
@@ -107,7 +138,17 @@
           ></label>
           <h3>สีตัวอักษร</h3>
           <div class="sw" id="txtSw"></div>
+          <p class="hint">ลากข้อความบนภาพเพื่อย้ายตำแหน่งได้</p>
           <div class="bar"><button class="btn" id="tReset">จัดข้อความกลับตำแหน่งเดิม</button></div>
+        </section>
+
+        <section class="card save">
+          <h2>บันทึกไปลง Instagram</h2>
+          <div class="seg" id="ratio" role="group" aria-label="ขนาดรูป"></div>
+          <div class="bar">
+            <button class="btn pri" id="exp">บันทึกเป็นรูป</button>
+            <button class="btn dark" id="vid">บันทึกเป็นวิดีโอ</button>
+          </div>
         </section>
       </div>
     </main>
