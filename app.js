@@ -1347,6 +1347,7 @@
     if (busy || !VMIME) return;
     lock(true);
     openModal("กำลังอัดวิดีโอ…");
+    let stream, rec, frameId;
     try {
       const P = await prepare(),
         cv = document.createElement("canvas");
@@ -1358,29 +1359,40 @@
       $("#prog").hidden = false;
       const bar = $("#prog i");
       bar.style.width = "0";
-      const stream = cv.captureStream(30),
-        rec = new MediaRecorder(stream, { mimeType: VMIME, videoBitsPerSecond: 8e6 }),
-        chunks = [];
-      rec.ondataavailable = (e) => {
-        if (e.data && e.data.size) chunks.push(e.data);
-      };
-      const stopped = new Promise((ok) => (rec.onstop = ok));
-      rec.start(250);
-      const t0 = performance.now();
-      await new Promise((ok) => {
-        const step = () => {
-          const t = (performance.now() - t0) / 1000;
-          frame(x, P, Math.min(t, LOOP_SEC), true);
-          bar.style.width = Math.min(100, (t / LOOP_SEC) * 100) + "%";
-          $("#pvInfo").textContent = `อัดไปแล้ว ${Math.min(LOOP_SEC, Math.floor(t))} / ${LOOP_SEC} วินาที`;
-          if (t < LOOP_SEC) requestAnimationFrame(step);
-          else ok();
+      stream = cv.captureStream(30);
+      rec = new MediaRecorder(stream, { mimeType: VMIME, videoBitsPerSecond: 8e6 });
+      const chunks = [];
+      await new Promise((resolve, reject) => {
+        let finishing = false;
+        rec.ondataavailable = (e) => {
+          if (e.data && e.data.size) chunks.push(e.data);
         };
-        requestAnimationFrame(step);
+        rec.onerror = (e) => reject(e.error || new Error("recording failed"));
+        rec.onstop = () => {
+          if (finishing) resolve();
+          else reject(new Error("recording ended early"));
+        };
+        rec.start(250);
+        const t0 = performance.now();
+        const step = () => {
+          try {
+            const t = (performance.now() - t0) / 1000;
+            frame(x, P, Math.min(t, LOOP_SEC), true);
+            bar.style.width = Math.min(100, (t / LOOP_SEC) * 100) + "%";
+            $("#pvInfo").textContent =
+              `อัดไปแล้ว ${Math.min(LOOP_SEC, Math.floor(t))} / ${LOOP_SEC} วินาที`;
+            if (t < LOOP_SEC) {
+              frameId = requestAnimationFrame(step);
+            } else {
+              finishing = true;
+              rec.stop();
+            }
+          } catch (e) {
+            reject(e);
+          }
+        };
+        frameId = requestAnimationFrame(step);
       });
-      rec.stop();
-      await stopped;
-      stream.getTracks().forEach((t) => t.stop());
       blobExt = VMIME.includes("mp4") ? "mp4" : "webm";
       blob = new Blob(chunks, { type: "video/" + blobExt });
       if (!blob.size) throw new Error("empty");
@@ -1409,6 +1421,15 @@
       $("#prog").hidden = true;
       $("#msg").textContent = "เบราว์เซอร์นี้อาจไม่รองรับ ลองบันทึกเป็นรูป PNG แทน";
     } finally {
+      if (frameId !== undefined) cancelAnimationFrame(frameId);
+      if (rec && rec.state !== "inactive") {
+        try {
+          rec.stop();
+        } catch (e) {
+          // The recorder may have ended already; always release the tracks below.
+        }
+      }
+      if (stream) stream.getTracks().forEach((track) => track.stop());
       lock(false);
     }
   });
